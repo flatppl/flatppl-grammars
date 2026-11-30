@@ -101,8 +101,9 @@ not `@function.builtin` or a kernel/`@type` — the "Member names are never
 builtins" scoping above already colours the qualified form correctly, so no
 keyword-list entry is needed on either side of the dot.
 
-`tools/check-spec-keywords.py`'s `EXCLUDED_MODULE_MEMBERS` set carries the
-exemption per name so the completeness guard does not demand these entries.
+`tools/check-spec-keywords.py` enforces the ruling: it does not demand §09
+members, and it fails on any §09 member name listed in `keyword-lists.json`
+that §06–§08 do not also catalogue.
 Keep the names spellable via the hand-maintained block above the `cspell`
 `GEN:keywords` markers instead.
 

@@ -2,15 +2,14 @@
 """Check keyword-lists.json against the FlatPPL spec's built-in function tables.
 
 Extracts every function name from the markdown tables in 07-functions.md,
-06-measure-algebra.md, 08-distributions.md, and the standard-module member
-tables in 09-standard-modules.md, and verifies each appears somewhere in
-keyword-lists.json. Catches spec additions that have not yet been mirrored
-into the grammars' keyword source.
+06-measure-algebra.md and 08-distributions.md, and verifies each appears
+somewhere in keyword-lists.json. Catches spec additions that have not yet been
+mirrored into the grammars' keyword source.
 
-09-standard-modules.md members are checked per-module: a module in
-EXCLUDED_MODULES (still changing, deliberately not yet in keyword-lists.json)
-is skipped; any other module's members (currently `particle-physics`) MUST be
-present.
+09-standard-modules.md members resolve only through alias.member(...) (ruling
+2026-08-27, every §09 category), so they must NOT be keywords: the check fails
+on any member name listed in keyword-lists.json unless §06-§08 also catalogue
+it as a base name.
 
 The spec lives in a SEPARATE repo (flatppl-design). If the docs directory is
 absent (e.g. in flatppl-grammars CI, where that repo is not checked out) the
@@ -66,51 +65,8 @@ CATALOG_DOCS = [
 STANDARD_MODULES_DOC = "09-standard-modules.md"
 _MODULE_HEADER = re.compile(r"^### Module `([a-zA-Z0-9_-]+)`")
 
-# Modules deliberately NOT in keyword-lists.json (user decision 2026-07-01,
-# reaffirmed 2026-08-19: still changing). Members of these modules must NOT be
-# required. Stabilising a module means deleting its line here.
-EXCLUDED_MODULES = {
-    "ext-linear-algebra",
-    "special-functions",
-    "polynomials",
-    "distances",
-}
-
-# Individual standard-module members deliberately NOT in keyword-lists.json
-# (user ruling 2026-08-27, extended to every §09 category): §09 members
-# resolve only via alias.member(...), so an unqualified name is not a valid
-# reference and must never highlight as a builtin/kernel. Distinct from
-# EXCLUDED_MODULES (a whole module omitted for being unstable) —
-# particle-physics itself IS catalogued; only these members (distributions
-# included) are excluded, one group per §09 heading below.
-EXCLUDED_MODULE_MEMBERS = {
-    # Distributions
-    "CrystalBall", "DoubleSidedCrystalBall", "Argus",
-    "RelativisticBreitWigner", "Voigtian", "Landau",
-    "BifurcatedNormal", "ContinuedPoisson",
-    # Three-point interpolation functions
-    "interp_pwlin", "interp_pwexp", "interp_poly2_lin",
-    "interp_poly6_lin", "interp_poly6_exp",
-    # Resonance functions
-    "resonance_breitwigner",
-    # Kinematics functions
-    "kallen", "breakup_momentum", "blatt_weisskopf",
-    # Wigner rotation functions
-    "wignerd", "wignerD", "wignerd_doublearg", "wignerD_doublearg",
-    # pyhf helpers remain module-qualified, not base builtins.
-    "normsys_factor", "histosys_shift", "sample_yields", "expected_counts",
-    # GLM distributions are module-qualified too.
-    "BernoulliLogitGLM", "BinomialLogitGLM", "CategoricalLogitGLM",
-    "NormalGLM", "PoissonLogGLM",
-    "NegativeBinomial2LogGLM", "StudentTGLM", "GammaLogGLM",
-    "OrderedLogitGLM", "BetaLogitGLM",
-    # Spline basis and penalty functions are module-qualified.
-    "thinplate_basis", "thinplate_penalty",
-}
-
-
 def standard_module_names(docs: Path):
-    """Collect member names from non-excluded module tables in 09-standard-modules.md."""
+    """Collect member names from every module table in 09-standard-modules.md."""
     path = docs / STANDARD_MODULES_DOC
     if not path.is_file():
         return []
@@ -120,8 +76,6 @@ def standard_module_names(docs: Path):
         h = _MODULE_HEADER.match(line)
         if h:
             module = h.group(1)
-            continue
-        if module in EXCLUDED_MODULES:
             continue
         m = _LINKED_BACKTICK.match(line)
         if m:
@@ -140,7 +94,6 @@ def spec_keyword_names(docs: Path):
             m = pat.match(line)
             if m:
                 names.append(m.group(1))
-    names += standard_module_names(docs)
     return list(dict.fromkeys(names))
 
 
@@ -160,15 +113,23 @@ def main():
         return 0
 
     listed = listed_words()
-    missing = [n for n in spec_keyword_names(docs)
-               if n not in listed and n not in INTENTIONAL_EXCLUSIONS
-               and n not in EXCLUDED_MODULE_MEMBERS]
+    base = spec_keyword_names(docs)
+    missing = [n for n in base if n not in listed and n not in INTENTIONAL_EXCLUSIONS]
+    members = [n for n in dict.fromkeys(standard_module_names(docs))
+               if n in listed and n not in base]
     if missing:
         print("Spec builtins/combinators/kernels missing from keyword-lists.json:")
         for n in missing:
             print(f"  {n}")
         print("Fix: add them to the appropriate category in keyword-lists.json,"
               " then run  pixi run gen-grammars")
+    if members:
+        print("§09 standard-module members listed in keyword-lists.json (they resolve only"
+              " via alias.member(...)):")
+        for n in members:
+            print(f"  {n}")
+        print("Fix: remove them from keyword-lists.json, then run  pixi run gen-grammars")
+    if missing or members:
         return 1
     print("OK: every spec-catalogued builtin/combinator/kernel is present in keyword-lists.json")
     return 0

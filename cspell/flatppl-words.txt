@@ -188,9 +188,11 @@ load_module
 locscale
 log
 log10
+log1mexp
 log1p
 log2
 logabsdet
+logaddexp
 logdensityof
 loggamma
 Logistic
@@ -264,6 +266,7 @@ sin
 sinh
 sizeof
 softmax
+softplus
 sort
 splitblocks
 sqrt
