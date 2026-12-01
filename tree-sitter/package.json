@@ -14,7 +14,7 @@
     "*.wasm"
   ],
   "devDependencies": {
-    "tree-sitter-cli": "0.27.1"
+    "tree-sitter-cli": "0.27.2"
   },
   "scripts": {
     "prestart": "tree-sitter build --wasm",
