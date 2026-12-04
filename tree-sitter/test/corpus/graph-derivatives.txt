@@ -1,0 +1,45 @@
+==================
+JVP keeps the structured direction before its bare boundary
+==================
+dy = jvp(y, tangent((x = 2.0)), x)
+---
+
+(module
+  (binding (identifier)
+    (call_expression (identifier)
+      (argument_list
+        (identifier)
+        (call_expression (identifier)
+          (argument_list
+            (record_literal (keyword_argument (identifier) (float)))))
+        (identifier)))))
+
+==================
+VJP keeps output weights before the ordered keyword boundary
+==================
+g = vjp(y, cotangent((product = 1.0, total = 2.0)), left = x, right = u)
+---
+
+(module
+  (binding (identifier)
+    (call_expression (identifier)
+      (argument_list
+        (identifier)
+        (call_expression (identifier)
+          (argument_list
+            (record_literal
+              (keyword_argument (identifier) (float))
+              (keyword_argument (identifier) (float)))))
+        (keyword_argument (identifier) (identifier))
+        (keyword_argument (identifier) (identifier))))))
+
+==================
+Gradient keeps ordered bare variables after its value
+==================
+g = gradient(y, x, u)
+---
+
+(module
+  (binding (identifier)
+    (call_expression (identifier)
+      (argument_list (identifier) (identifier) (identifier)))))

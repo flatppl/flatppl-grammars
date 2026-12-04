@@ -6,7 +6,8 @@
       "tm_suffix": "",
       "ts_scope": "keyword.other",
       "words": ["draw", "lawof", "functionof", "kernelof", "fn", "elementof",
-                "external", "valueset", "load_module", "standard_module", "load_data"]
+                "external", "valueset", "load_module", "standard_module", "load_data",
+                "jvp", "vjp", "gradient"]
     },
     {
       "kate_list": "kernels",
@@ -52,7 +53,8 @@
       "tm_key": "set-constructor",
       "tm_suffix": "",
       "ts_scope": "function",
-      "words": ["interval", "cartprod", "cartpow", "stdsimplex", "ordered", "zerosum"]
+      "words": ["interval", "cartprod", "cartpow", "stdsimplex", "ordered", "zerosum",
+                "tangentset", "cotangentset"]
     },
     {
       "kate_list": "builtins",
@@ -61,6 +63,7 @@
       "ts_scope": "function.builtin",
       "words": [
         "identity", "vector", "array", "fill", "zeros", "ones", "eye", "onehot",
+        "tangent", "cotangent", "untangent",
         "linspace", "extlinspace", "get", "get0", "cat", "rowstack", "colstack",
         "record", "table", "tuple", "partition", "reverse", "sort", "relabel", "fixed",
         "tile", "splitblocks", "joinblocks", "addaxes", "blockdiagmat", "bandedmat",

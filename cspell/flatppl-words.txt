@@ -93,6 +93,8 @@ conj
 conv
 cos
 cosh
+cotangent
+cotangentset
 Counting
 cross
 crosscorr
@@ -134,6 +136,7 @@ GeneralizedNormal
 Geometric
 get
 get0
+gradient
 gt
 identity
 ifelse
@@ -160,6 +163,7 @@ joinblocks
 joint
 joint_likelihood
 jointchain
+jvp
 kchain
 kernelof
 kscan
@@ -281,6 +285,8 @@ sum
 superpose
 table
 tan
+tangent
+tangentset
 tanh
 tile
 tilt
@@ -293,10 +299,12 @@ tuple
 unequal
 Uniform
 unitinterval
+untangent
 valuemap
 valueset
 var
 vector
+vjp
 VonMises
 Weibull
 weighted
