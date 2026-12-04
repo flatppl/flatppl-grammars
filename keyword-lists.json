@@ -65,6 +65,7 @@
         "identity", "vector", "array", "fill", "zeros", "ones", "eye", "onehot",
         "tangent", "cotangent", "untangent",
         "linspace", "extlinspace", "get", "get0", "cat", "rowstack", "colstack",
+        "scatter", "scatter0",
         "record", "table", "tuple", "partition", "reverse", "sort", "relabel", "fixed",
         "tile", "splitblocks", "joinblocks", "addaxes", "blockdiagmat", "bandedmat",
         "conv", "crosscorr",
