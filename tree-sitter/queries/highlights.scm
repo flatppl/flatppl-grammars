@@ -79,7 +79,7 @@
 ; ── Keyword categories — SYNCED from keyword-lists.json via gen-grammars.py ──
 ; GEN:specialops-start
 ((identifier) @keyword.other
- (#match? @keyword.other "^(draw|lawof|functionof|kernelof|fn|elementof|external|valueset|load_module|standard_module|load_data)$"))
+ (#match? @keyword.other "^(draw|lawof|functionof|kernelof|fn|elementof|external|valueset|load_module|standard_module|load_data|jvp|vjp|gradient)$"))
 ; GEN:specialops-end
 
 ; GEN:kernels-start
@@ -104,12 +104,12 @@
 
 ; GEN:setctors-start
 ((identifier) @function
- (#match? @function "^(interval|cartprod|cartpow|stdsimplex|ordered|zerosum)$"))
+ (#match? @function "^(interval|cartprod|cartpow|stdsimplex|ordered|zerosum|tangentset|cotangentset)$"))
 ; GEN:setctors-end
 
 ; GEN:builtins-start
 ((identifier) @function.builtin
- (#match? @function.builtin "^(identity|vector|array|fill|zeros|ones|eye|onehot|linspace|extlinspace|get|get0|cat|rowstack|colstack|record|table|tuple|partition|reverse|sort|relabel|fixed|tile|splitblocks|joinblocks|addaxes|blockdiagmat|bandedmat|conv|crosscorr|boolean|integer|real|complex|string|imag|exp|expm1|log|log2|log10|log1p|log1mexp|softplus|logaddexp|pow|sqrt|abs|abs2|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|min|max|floor|ceil|round|div|mod|conj|cis|gamma|loggamma|logit|invlogit|probit|invprobit|add|sub|mul|divide|neg|equal|unequal|lt|le|gt|ge|isfinite|isinf|isnan|iszero|transpose|adjoint|det|logabsdet|inv|trace|linsolve|lower_cholesky|row_gram|col_gram|self_outer|cross|diagmat|qr|diag|quadform|sum|mean|var|std|prod|maximum|minimum|median|quantile|cumsum|cumprod|cummax|cummin|lengthof|sizeof|indicesof|indicesof0|l1norm|l2norm|linfnorm|l1unit|l2unit|logsumexp|softmax|logsoftmax|land|lor|lnot|lxor|lany|lall|ifelse|filter|selectbins|valuemap|bincounts|polynomial|bernstein|stepwise|rngstate|rnginit|rand|builtin_logdensityof|builtin_sample|builtin_touniform|builtin_fromuniform|builtin_tonormal|builtin_fromnormal|checked)$"))
+ (#match? @function.builtin "^(identity|vector|array|fill|zeros|ones|eye|onehot|tangent|cotangent|untangent|linspace|extlinspace|get|get0|cat|rowstack|colstack|scatter|scatter0|record|table|tuple|partition|reverse|sort|relabel|fixed|tile|splitblocks|joinblocks|addaxes|blockdiagmat|bandedmat|conv|crosscorr|boolean|integer|real|complex|string|imag|exp|expm1|log|log2|log10|log1p|log1mexp|softplus|logaddexp|pow|sqrt|abs|abs2|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|min|max|floor|ceil|round|div|mod|conj|cis|gamma|loggamma|logit|invlogit|probit|invprobit|add|sub|mul|divide|neg|equal|unequal|lt|le|gt|ge|isfinite|isinf|isnan|iszero|transpose|adjoint|det|logabsdet|inv|trace|linsolve|lower_cholesky|row_gram|col_gram|self_outer|cross|diagmat|qr|diag|quadform|sum|mean|var|std|prod|maximum|minimum|median|quantile|cumsum|cumprod|cummax|cummin|lengthof|sizeof|indicesof|indicesof0|l1norm|l2norm|linfnorm|l1unit|l2unit|logsumexp|softmax|logsoftmax|land|lor|lnot|lxor|lany|lall|ifelse|filter|selectbins|valuemap|bincounts|polynomial|bernstein|stepwise|rngstate|rnginit|rand|builtin_logdensityof|builtin_sample|builtin_touniform|builtin_fromuniform|builtin_tonormal|builtin_fromnormal|checked)$"))
 ; GEN:builtins-end
 
 ; GEN:constants-start
