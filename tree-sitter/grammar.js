@@ -178,14 +178,15 @@ module.exports = grammar({
     // Unlike ArrayLiteral it may be empty (`aggregate(sum, [], e)` is a full
     // reduction to a scalar). Restricting WHERE an axis list is legal is a
     // static check, not the parser's job — §05 admits AxisList as a Primary.
-    axis_list: $ => seq(
+    // An all-axis bracket list takes precedence over an array of expressions.
+    axis_list: $ => prec(1, seq(
       $._lbracket,
       optional(seq(
         $.axis_name,
         repeat(seq(',', $.axis_name)),
       )),
       $._rbracket,
-    ),
+    )),
 
     // §05: Axis ::= "." AxisName VarianceMarker?  (VarianceMarker = "^" | "_").
     // AxisName must not start or end with "_" — a trailing "_" is the lower-variance
@@ -198,7 +199,7 @@ module.exports = grammar({
 
     axis_id: $ => token.immediate(/[a-zA-Z][a-zA-Z0-9_]*[a-zA-Z0-9]|[a-zA-Z]/),
 
-    variance_marker: $ => token.immediate(choice('^', '_')),
+    variance_marker: $ => token.immediate(prec(1, choice('^', '_'))),
 
     // Precedence hierarchy (mirrors §05 EBNF layering). An expression is a lambda,
     // a logical-or/and chain, a comparison chain, or anything binding tighter than
@@ -226,6 +227,7 @@ module.exports = grammar({
       $.index_expression,
       $.field_access,
       $.dot_call,
+      $.axis_name,
       $.axis_list,
     ),
 
@@ -293,7 +295,6 @@ module.exports = grammar({
     _index_arg: $ => choice(
       $.slice_selector,
       $.only_selector,
-      $.axis_name,
       $._expression,
     ),
 
