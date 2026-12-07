@@ -226,14 +226,15 @@ g(x, y, z) = record(p = x + y, q = y * z)
     (identifier)
     (identifier)
     (identifier)
-    (record_literal
+    (call_expression
       (identifier)
-      (keyword_argument
-        (identifier)
-        (binary_expression (identifier) (identifier)))
-      (keyword_argument
-        (identifier)
-        (binary_expression (identifier) (identifier))))))
+      (argument_list
+        (keyword_argument
+          (identifier)
+          (binary_expression (identifier) (identifier)))
+        (keyword_argument
+          (identifier)
+          (binary_expression (identifier) (identifier)))))))
 
 ====================
 Function-call statement is not a function definition

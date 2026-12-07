@@ -171,27 +171,29 @@ Tuple three elements
     (identifier)))
 
 ==================
-Record literal
+Parenthesized record literal and call to a shadowing record binding
 ==================
 
-x = record(a = 1, b = 2)
+record(x) = (a = x)
+r = record(x = 1).a
 
 ---
 
 (module
+  (function_definition
+    (identifier)
+    (identifier)
+    (record_literal (keyword_argument (identifier) (identifier))))
   (binding
     (identifier)
-    (record_literal
-      (identifier)
-      (keyword_argument
+    (field_access
+      (call_expression
         (identifier)
-        (integer))
-      (keyword_argument
-        (identifier)
-        (integer)))))
+        (argument_list (keyword_argument (identifier) (integer))))
+      (identifier))))
 
 ==================
-Record literal trailing comma
+Record call trailing comma
 ==================
 
 x = record(a = 1,)
@@ -201,14 +203,13 @@ x = record(a = 1,)
 (module
   (binding
     (identifier)
-    (record_literal
+    (call_expression
       (identifier)
-      (keyword_argument
-        (identifier)
-        (integer)))))
+      (argument_list
+        (keyword_argument (identifier) (integer))))))
 
 ==================
-Record literal nested
+Nested record calls
 ==================
 
 x = record(a = record(b = 2))
@@ -218,15 +219,15 @@ x = record(a = record(b = 2))
 (module
   (binding
     (identifier)
-    (record_literal
+    (call_expression
       (identifier)
-      (keyword_argument
-        (identifier)
-        (record_literal
+      (argument_list
+        (keyword_argument
           (identifier)
-          (keyword_argument
+          (call_expression
             (identifier)
-            (integer)))))))
+            (argument_list
+              (keyword_argument (identifier) (integer)))))))))
 
 ==================
 Empty record call is rejected

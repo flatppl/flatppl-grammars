@@ -378,50 +378,54 @@
       ]
     },
     "axis_list": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_lbracket"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "axis_name"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "axis_name"
-                      }
-                    ]
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_lbracket"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "axis_name"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "axis_name"
+                        }
+                      ]
+                    }
                   }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_rbracket"
-        }
-      ]
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_rbracket"
+          }
+        ]
+      }
     },
     "axis_name": {
       "type": "SEQ",
@@ -466,17 +470,21 @@
     "variance_marker": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "^"
-          },
-          {
-            "type": "STRING",
-            "value": "_"
-          }
-        ]
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "^"
+            },
+            {
+              "type": "STRING",
+              "value": "_"
+            }
+          ]
+        }
       }
     },
     "_expression": {
@@ -542,6 +550,10 @@
         {
           "type": "SYMBOL",
           "name": "dot_call"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "axis_name"
         },
         {
           "type": "SYMBOL",
@@ -814,10 +826,6 @@
         {
           "type": "SYMBOL",
           "name": "only_selector"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "axis_name"
         },
         {
           "type": "SYMBOL",
@@ -1291,23 +1299,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_record_keyword"
-              },
-              "named": true,
-              "value": "identifier"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "SYMBOL",
           "name": "_lparen"
         },
@@ -1637,10 +1628,6 @@
     {
       "type": "SYMBOL",
       "name": "doc_line"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_record_keyword"
     },
     {
       "type": "SYMBOL",

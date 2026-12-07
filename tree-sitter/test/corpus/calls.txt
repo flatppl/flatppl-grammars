@@ -341,3 +341,26 @@ penalty = sp.thinplate_penalty(centers)
     (call_expression
       (field_access (identifier) (identifier))
       (argument_list (identifier)))))
+
+==================
+Axis names pass directly as get selectors
+==================
+
+result = aggregate(sum, [.i], get(A, .i, .j))
+
+---
+
+(module
+  (binding
+    (identifier)
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier)
+        (axis_list (axis_name (axis_id)))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (axis_name (axis_id))
+            (axis_name (axis_id))))))))
