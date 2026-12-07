@@ -27,8 +27,6 @@ module.exports = grammar({
     // match the shortest prefix (`%`) and let the bad tag through as ordinary
     // statements.
     $.doc_line,
-    // The `record` of a record_literal; see that rule.
-    $._record_keyword,
     // Marker used as `repeat($._cont)` immediately after every depth-0-reachable
     // ContinuationOp token (§05 "Statement separation"). Each occurrence
     // consumes ONE step of trailing horizontal whitespace and/or a single
@@ -386,28 +384,9 @@ module.exports = grammar({
       $.record_literal,
     ),
 
-    // §05 "Formal grammar": RecordLiteral ::= "record" "(" KeywordArg
-    // ("," KeywordArg)* ","? ")" — a Literal in its own right, alongside
-    // ArrayLiteral and TupleLiteral, so `record(a = 1)` must NOT parse as an
-    // ordinary call_expression on an identifier named `record`.
-    //
-    // `record` is NOT a reserved word — §05 "Note on reserved words" reserves
-    // only `in`, `true`, `false`, `all`, `only` — so it must still lex as a
-    // plain identifier everywhere else: bare (`x = record`), as a prefix
-    // (`recordx(1)`), and in a call the EBNF cannot read as a RecordLiteral
-    // (`record(1, 2)`, which stays a positional call_expression — a static
-    // error, not a parse error). `record()` needs no special case: it is
-    // rejected by the general nullary-call rule on call_expression (§04
-    // "Calling conventions": "Nullary calls (`f()`) are not allowed.").
-    // A grammar-level "record" string would be
-    // keyword-extracted against $.identifier and break all three, so the
-    // keyword is an EXTERNAL token that the scanner only emits when the
-    // one-token `=` lookahead of §05 "Note on parser disambiguation" says the
-    // first argument is a KeywordArg. It is aliased to `identifier` so the
-    // `record` @function.builtin highlight (queries/highlights.scm) is
-    // unchanged.
+    // §05 RecordLiteral is the parenthesized keyword-argument form. A call to
+    // `record(...)` keeps its callee and follows ordinary name resolution.
     record_literal: $ => seq(
-      optional(alias($._record_keyword, $.identifier)),
       $._lparen,
       $.keyword_argument,
       repeat(seq(',', $.keyword_argument)),

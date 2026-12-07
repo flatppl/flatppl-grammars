@@ -1866,10 +1866,6 @@
       "required": true,
       "types": [
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "keyword_argument",
           "named": true
         }

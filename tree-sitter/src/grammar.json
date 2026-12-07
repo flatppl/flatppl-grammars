@@ -1299,23 +1299,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_record_keyword"
-              },
-              "named": true,
-              "value": "identifier"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "SYMBOL",
           "name": "_lparen"
         },
@@ -1645,10 +1628,6 @@
     {
       "type": "SYMBOL",
       "name": "doc_line"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_record_keyword"
     },
     {
       "type": "SYMBOL",

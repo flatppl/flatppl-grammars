@@ -14,7 +14,6 @@ enum TokenType {
   LBRACKET,
   RBRACKET,
   DOC_LINE,
-  RECORD_KEYWORD,
   CONT,
 };
 
@@ -181,47 +180,6 @@ static bool scan_fenced(TSLexer *lexer, const char *fence) {
   }
 }
 
-// Decide whether the `record` at the cursor opens a §05 RecordLiteral. The
-// keyword is external because `record` is not reserved (§05 "Note on reserved
-// words"), so the SAME text must stay an ordinary identifier in `x = record`,
-// `recordx(1)`, `record()` and `record(1, 2)`. Only a lookahead can tell those
-// apart, and §05 "Note on parser disambiguation" licenses exactly this one:
-// "a one-token lookahead after the leading `Name` (checking for `=`) suffices
-// to choose between `PositionalArgs`/`MixedArgs` and `KeywordArgs`".
-//
-// So we require, in order: the exact word `record`; `(`; a `Name`; `=` (and not
-// `==`, which would be a comparison in a positional argument). Newlines are
-// skipped only after the `(`, where §05 makes them implicit line continuation.
-//
-// On a match the token spans `record` alone — mark_end is called before the
-// lookahead, so everything scanned past it is discarded.
-static bool scan_record_keyword(TSLexer *lexer) {
-  static const char *kw = "record";
-  for (const char *p = kw; *p; p++) {
-    if (lexer->lookahead != *p) return false;
-    advance(lexer);
-  }
-  // `recordx` is one identifier, not the keyword plus `x`.
-  if (is_word_char(lexer->lookahead)) return false;
-  lexer->mark_end(lexer);
-
-  while (is_hws(lexer->lookahead)) advance(lexer);
-  if (lexer->lookahead != '(') return false;
-  advance(lexer);
-  while (is_hws(lexer->lookahead) || is_newline(lexer->lookahead)) advance(lexer);
-  // Name ::= (Letter | "_") (Letter | Digit | "_")*
-  if (!((lexer->lookahead >= 'a' && lexer->lookahead <= 'z') ||
-        (lexer->lookahead >= 'A' && lexer->lookahead <= 'Z') ||
-        lexer->lookahead == '_')) {
-    return false;
-  }
-  while (is_word_char(lexer->lookahead)) advance(lexer);
-  while (is_hws(lexer->lookahead) || is_newline(lexer->lookahead)) advance(lexer);
-  if (lexer->lookahead != '=') return false;
-  advance(lexer);
-  return lexer->lookahead != '=';
-}
-
 // Whether only leading indentation lies between the start of the line and the
 // cursor. `hws_skipped` counts the HWS that this scan() call skipped. Unless
 // the call skipped a newline, the cursor is at line start iff its column equals
@@ -256,7 +214,7 @@ bool tree_sitter_flatppl_external_scanner_scan(void *payload, TSLexer *lexer, co
       valid_symbols[DOC_BLOCK] && valid_symbols[LPAREN] &&
       valid_symbols[RPAREN] && valid_symbols[LBRACKET] &&
       valid_symbols[RBRACKET] && valid_symbols[DOC_LINE] &&
-      valid_symbols[RECORD_KEYWORD] && valid_symbols[CONT];
+      valid_symbols[CONT];
 
   // CONT: grammar.js uses this as `repeat($._cont)` immediately after every
   // depth-0-reachable ContinuationOp (§05 "Statement separation"). Unlike the
@@ -369,15 +327,6 @@ bool tree_sitter_flatppl_external_scanner_scan(void *payload, TSLexer *lexer, co
       if (s->bracket_depth > 0) s->bracket_depth--;
       lexer->result_symbol = RBRACKET;
       return true;
-    }
-
-    if (c == 'r' && valid_symbols[RECORD_KEYWORD]) {
-      if (scan_record_keyword(lexer)) {
-        lexer->result_symbol = RECORD_KEYWORD;
-        return true;
-      }
-      // Not a record literal: let the identifier regex lex the word.
-      return false;
     }
 
     if (is_newline(c)) {
