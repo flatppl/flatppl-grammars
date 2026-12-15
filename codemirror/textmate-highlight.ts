@@ -119,22 +119,22 @@ export function highlightText(text: string): Run[] | null {
   return runs;
 }
 
-/** Build a CodeMirror ViewPlugin that highlights the whole document via the
-    TextMate grammar. `bundle` supplies the consumer's CM instance
-    (ViewPlugin, Decoration). Playground docs are small, so we tokenize the
-    whole document on each change, threading the rule stack line-to-line. */
+/** Decorate the viewport. Keep the incoming TextMate state for each line
+    reached so scrolling preserves multi-line scopes without replaying the file. */
 export function makeHighlightPlugin(bundle: any) {
   const { ViewPlugin, Decoration } = bundle;
 
-  function buildDecorations(view: any) {
+  function buildDecorations(view: any, states: vsctm.StateStack[]) {
     if (!grammar) return Decoration.none;
     const doc = view.state.doc;
     const ranges: any[] = [];
-    let ruleStack = vsctm.INITIAL;
-    for (let ln = 1; ln <= doc.lines; ln++) {
+    const first = doc.lineAt(view.viewport.from).number;
+    const last = doc.lineAt(view.viewport.to).number;
+    for (let ln = Math.min(first, states.length); ln <= last; ln++) {
       const line = doc.line(ln);
-      const res = grammar.tokenizeLine(line.text, ruleStack);
-      ruleStack = res.ruleStack;
+      const res = grammar.tokenizeLine(line.text, states[ln - 1]);
+      states[ln] = res.ruleStack;
+      if (ln < first) continue;
       for (const t of res.tokens) {
         const from = line.from + t.startIndex;
         const to = line.from + t.endIndex;
@@ -150,23 +150,25 @@ export function makeHighlightPlugin(bundle: any) {
     class {
       decorations: any;
       view: any;
+      states = [vsctm.INITIAL];
       _refresh: () => void;
       constructor(view: any) {
         this.view = view;
-        this.decorations = buildDecorations(view);
+        this.decorations = buildDecorations(view, this.states);
         this._refresh = () => {
-          this.decorations = buildDecorations(this.view);
+          this.decorations = buildDecorations(this.view, this.states);
           this.view.dispatch({});
         };
         refreshers.add(this._refresh);
       }
       update(u: any) {
-        // viewportChanged also re-tokenizes from line 1: the TextMate ruleStack
-        // is stateful from the document start, so there is no valid way to
-        // resume mid-document. O(doc) per change/scroll — fine for playground
-        // sizes (same cost class as the tokenizer this replaces).
+        if (u.docChanged) {
+          u.changes.iterChangedRanges((from: number) => {
+            this.states.length = Math.min(this.states.length, u.startState.doc.lineAt(from).number);
+          });
+        }
         if (u.docChanged || u.viewportChanged) {
-          this.decorations = buildDecorations(u.view);
+          this.decorations = buildDecorations(u.view, this.states);
         }
       }
       destroy() { refreshers.delete(this._refresh); }
